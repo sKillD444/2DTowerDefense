@@ -56,7 +56,12 @@ public class EnemySpawn : MonoBehaviour
                 yield return new WaitForSeconds(timeBetweenWaves);
             }
         }
-    }
+
+        if(GameManager.instance != null)
+        {
+            GameManager.instance.OnAllWavesCompleted();
+        }
+    }  
 
     public void SpawnEnemy(GameObject prefabToSpawn)
     {
@@ -64,6 +69,11 @@ public class EnemySpawn : MonoBehaviour
 
         Vector3 spawnPosition = spawnPoints != null ? spawnPoints.position : wayPoints[0].position;
         GameObject enemy = Instantiate(prefabToSpawn, spawnPosition, Quaternion.identity);
+
+        if(GameManager.instance != null)
+        {
+            GameManager.instance.EnemySpawn();
+        }
 
         Enemy enemyScript = enemy.GetComponent<Enemy>();
         if (enemyScript != null)

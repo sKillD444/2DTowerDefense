@@ -1,5 +1,6 @@
-using UnityEngine;
+using System.Collections.Generic;
 using TMPro;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
@@ -10,15 +11,22 @@ public class GameManager : MonoBehaviour
     public int money = 100;
     public int currentMoney;
     public TextMeshProUGUI moneyText;
+
     public GameObject btnStart;
     public EnemySpawn enemySpawner;
 
     public int HP = 3;
     public int currentHP;
-    public TextMeshProUGUI hpText;
+    public GameObject HPPrefab;
+    public Transform HPContainer;
+    private List<GameObject> heartIcons = new List<GameObject>();
+
     public GameObject gameOverUI;
+    public GameObject winUI;
 
     private bool isOver = false;
+    private int enemyCount = 0;
+    private bool allWavesCompleted = false;
 
     private void Awake()
     {
@@ -31,12 +39,17 @@ public class GameManager : MonoBehaviour
         currentMoney = money;
         currentHP = HP;
 
+        spawnHeart();
         UpdateHPUI();
         UpdateMoneyUI();
 
-        if(gameOverUI != null)
+        if (gameOverUI != null)
         {
             gameOverUI.SetActive(false);
+        }
+        if (winUI!=null)
+        {
+            winUI.SetActive(false);
         }
     }
 
@@ -46,7 +59,7 @@ public class GameManager : MonoBehaviour
         {
             enemySpawner.StartWaves();
         }
-        if(btnStart != null)
+        if (btnStart != null)
         {
             btnStart.SetActive(false);
         }
@@ -54,9 +67,9 @@ public class GameManager : MonoBehaviour
 
     public bool spendMoney(int amount)
     {
-        if(currentMoney < amount)
+        if (currentMoney < amount)
         {
-           return false;
+            return false;
         }
         currentMoney -= amount;
         UpdateMoneyUI();
@@ -85,10 +98,45 @@ public class GameManager : MonoBehaviour
 
     private void UpdateMoneyUI()
     {
-       if(moneyText != null)
+        if (moneyText != null)
         {
             moneyText.text = currentMoney.ToString();
         }
+    }
+
+    public void EnemySpawn()
+    {
+        enemyCount++;
+    }
+
+    public void EnemyDefeated()
+    {
+        enemyCount--;
+        checkWin();
+    }
+
+    public void OnAllWavesCompleted()
+    {
+        allWavesCompleted = true;
+        checkWin();
+    }
+
+    private void checkWin()
+    {
+        if (!isOver && allWavesCompleted && enemyCount <= 0 && currentHP > 0)
+        {
+            WinGame();
+        }
+    }
+
+    private void WinGame()
+    {
+        isOver = true;
+        if (winUI != null)
+        {
+            winUI.SetActive(true);
+        }
+        Time.timeScale = 0f;
     }
 
     private void GameOver()
@@ -113,11 +161,29 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(sceneName);
     }
 
+    private void spawnHeart()
+    {
+        if (HPPrefab == null || HPContainer == null) return;
+
+        foreach (Transform child in HPContainer)
+        {
+            Destroy(child.gameObject);
+        }
+        heartIcons.Clear();
+
+        for (int i = 0; i < HP; i++)
+        {
+            GameObject heart = Instantiate(HPPrefab, HPContainer);
+            heartIcons.Add(heart);
+        }
+    }
+
     private void UpdateHPUI()
     {
-        if (hpText != null)
+        for (int i = 0; i < heartIcons.Count; i++)
         {
-            hpText.text = currentHP.ToString();
+
+            heartIcons[i].SetActive(i < currentHP);
         }
     }
 }

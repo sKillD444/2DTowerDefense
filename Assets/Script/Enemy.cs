@@ -49,11 +49,7 @@ public class Enemy : MonoBehaviour
         Transform target = waypoints[currentWaypointIndex];
         Vector2 targetPos = target.position;
 
-        transform.position = Vector2.MoveTowards(
-            transform.position,
-            targetPos,
-            moveSpeed * Time.deltaTime
-        );
+        transform.position = Vector2.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
 
         if (Vector2.Distance(transform.position, targetPos) < 0.001f)
         {
@@ -64,6 +60,7 @@ public class Enemy : MonoBehaviour
                 if (GameManager.instance != null)
                 {
                     GameManager.instance.TakeDamage(dmgBase);
+                    GameManager.instance.EnemyDefeated();
                 }
                 Destroy(gameObject);
             }
@@ -88,6 +85,7 @@ public class Enemy : MonoBehaviour
 
         if (GameManager.instance != null)
         {
+            GameManager.instance.EnemyDefeated();
             GameManager.instance.AddMoney(moneyReward);
         }
 
@@ -109,19 +107,15 @@ public class Enemy : MonoBehaviour
 
     private void BurnEffect()
     {
-        burnTime -= Time.deltaTime;
-        TakeDamage(burnDmg * Time.deltaTime);
-        
-        if(spriteRenderer != null)
+        if (burnTime > 0f)
         {
-            if (burnTime > 0f)
-            {
-                spriteRenderer.color = Color.red;
-            }
-            else
-            {
-                spriteRenderer.color = originalColor;
-            }
+            burnTime -= Time.deltaTime;
+            TakeDamage(burnDmg * Time.deltaTime);
+            if (spriteRenderer != null) spriteRenderer.color = Color.red;
+        }
+        else if (spriteRenderer != null)
+        {
+            spriteRenderer.color = originalColor;
         }
     }
 

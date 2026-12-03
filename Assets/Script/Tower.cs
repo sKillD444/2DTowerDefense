@@ -1,10 +1,10 @@
 ﻿using UnityEngine;
-using UnityEngine.InputSystem;
 public class Tower : MonoBehaviour
 {
     public float range = 3.5f;
     public float fireRate = 1.5f;
     public int cost = 50;
+    public Sprite towerIcon;
     public LayerMask enemyLayer;
     public GameObject projectilePrefab;
     public Transform firePoint;
@@ -21,10 +21,6 @@ public class Tower : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.aKey.wasPressedThisFrame && LastFrameToggled != Time.frameCount)
-        {
-            LastFrameToggled = Time.frameCount;
-        }
 
         if (!isBuilt || target == null) return;
 
@@ -37,30 +33,25 @@ public class Tower : MonoBehaviour
         fireCountdown -= Time.deltaTime;
     }
 
-    private static int LastFrameToggled = -1;
-
     private void UpdateTarget()
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, range, enemyLayer);
-        Debug.Log("Target hits: " + hits.Length);
-        float shortestDistance = Mathf.Infinity;
-        Transform nearestEnemy = null;
+        if (target != null && Vector2.Distance(transform.position, target.position) <= range) return;
 
-        foreach (Collider2D hit in hits)
+        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, range, enemyLayer);
+
+        if (hits.Length > 0)
         {
-            float dist = Vector2.Distance(transform.position, hit.transform.position);
-            if (dist < shortestDistance)
-            {
-                shortestDistance = dist;
-                nearestEnemy = hit.transform;
-            }
+            target = hits[0].transform;
         }
-        target = nearestEnemy;
+        else
+        {
+            target = null;
+        }
+
     }
 
     private void Shoot()
     {
-        Debug.Log($"Shoot called | isBuilt={isBuilt}, target={target}, proj={projectilePrefab}, firePoint={firePoint}");
         if (projectilePrefab != null && firePoint != null)
         {
             GameObject projGO = Instantiate(projectilePrefab, firePoint.position, Quaternion.identity);

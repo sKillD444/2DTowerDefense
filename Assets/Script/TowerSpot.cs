@@ -7,6 +7,8 @@ public class TowerSpot : MonoBehaviour
 
     private GameObject currentTower;
     private SpriteRenderer circleRenderer;
+    private float scale = 0.5f;
+
     public Vector3 towerOffset = Vector3.zero;
 
     private void Start()
@@ -50,16 +52,16 @@ public class TowerSpot : MonoBehaviour
         if (currentTower != null || index < 0 || index >= towerPrefabs.Length) return;
 
         Tower tower = towerPrefabs[index].GetComponent<Tower>();
-        if (tower != null && GameManager.instance!=null) 
-        { 
-            if(!GameManager.instance.spendMoney(tower.cost))
+        if (tower != null && GameManager.instance != null)
+        {
+            if (!GameManager.instance.spendMoney(tower.cost))
             {
                 return;
             }
         }
-        Vector3 spawnPosition = transform.position+ towerOffset;
-        currentTower = Instantiate(towerPrefabs[index],spawnPosition, Quaternion.identity);
-        currentTower.transform.localScale= 0.7f * Vector3.one;
+        Vector3 spawnPosition = transform.position + towerOffset;
+        currentTower = Instantiate(towerPrefabs[index], spawnPosition, Quaternion.identity);
+        currentTower.transform.localScale = scale * Vector3.one;
 
         Tower towerComp = currentTower.GetComponent<Tower>();
         if (towerComp != null)

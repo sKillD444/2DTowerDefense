@@ -45,10 +45,10 @@ public class Projectile : MonoBehaviour
 
     private void HitTarget()
     {
-        if(explosionEffectPrefab != null)
+        if (explosionEffectPrefab != null)
         {
-            GameObject effect =Instantiate(explosionEffectPrefab, transform.position, Quaternion.identity);
-            Destroy(effect, 2f);
+            GameObject effect = Instantiate(explosionEffectPrefab, transform.position, Quaternion.identity);
+            Destroy(effect, 0.4f);
         }
 
         if (explosionRadius > 0f)
@@ -83,7 +83,7 @@ public class Projectile : MonoBehaviour
             enemy.TakeDamage(damage);
             if (burnDPS > 0f && burnDuration > 0f)
             {
-                enemy.ApplyBurn(burnDPS, burnDuration);
+                enemy.ApplyBurn(burnDuration, burnDPS);
             }
         }
     }
