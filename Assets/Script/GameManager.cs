@@ -131,6 +131,14 @@ public class GameManager : MonoBehaviour
 
     private void WinGame()
     {
+        if (HPPrefab == null || HPContainer == null) return;
+
+        foreach (Transform child in HPContainer)
+        {
+            Destroy(child.gameObject);
+        }
+        heartIcons.Clear();
+
         isOver = true;
         if (winUI != null)
         {
@@ -141,6 +149,14 @@ public class GameManager : MonoBehaviour
 
     private void GameOver()
     {
+        if (HPPrefab == null || HPContainer == null) return;
+
+        foreach (Transform child in HPContainer)
+        {
+            Destroy(child.gameObject);
+        }
+        heartIcons.Clear();
+
         isOver = true;
         if (gameOverUI != null)
         {
